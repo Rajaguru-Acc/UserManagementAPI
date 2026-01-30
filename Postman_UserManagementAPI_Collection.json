@@ -1,0 +1,192 @@
+{
+  "info": {
+    "name": "UserManagementAPI - CRUD",
+    "_postman_id": "b3a1d9d0-0000-4b2a-9999-111111111111",
+    "description": "Collection to test UserManagementAPI CRUD endpoints. Set variable 'baseUrl' to your running API (e.g. https://localhost:5001).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:5001",
+      "type": "string"
+    },
+    {
+      "key": "createdId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create User (POST)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman User\",\n  \"email\": \"postman.user@example.com\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api","users"] }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// save created id for subsequent requests",
+              "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+              "var json = pm.response.json();",
+              "if (json && json.id) pm.collectionVariables.set('createdId', json.id);",
+              "pm.test('Response has id', function () { pm.expect(json).to.have.property('id'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get All Users (GET)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api","users"] }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Created User (GET by id)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/users/{{createdId}}", "host": ["{{baseUrl}}"], "path": ["api","users","{{createdId}}"] }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "var json = pm.response.json();",
+              "pm.test('Returned id matches', function () { pm.expect(json.id || json.Id).to.eql(pm.collectionVariables.get('createdId')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update Created User (PUT)",
+      "request": {
+        "method": "PUT",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"id\": \"{{createdId}}\",\n  \"name\": \"Updated Postman User\",\n  \"email\": \"updated.user@example.com\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/users/{{createdId}}", "host": ["{{baseUrl}}"], "path": ["api","users","{{createdId}}"] }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": [ "pm.test('Status is 204', function () { pm.response.to.have.status(204); });" ] }
+        }
+      ]
+    },
+    {
+      "name": "Delete Created User (DELETE)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/users/{{createdId}}", "host": ["{{baseUrl}}"], "path": ["api","users","{{createdId}}"] }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": [ "pm.test('Status is 204', function () { pm.response.to.have.status(204); });" ] }
+        }
+      ]
+    },
+    {
+      "name": "Verify Deleted User Not Found (GET)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/users/{{createdId}}", "host": ["{{baseUrl}}"], "path": ["api","users","{{createdId}}"] }
+      },
+      "response": [],
+    {
+      "name": "Create Invalid User (POST)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"\",\n  \"email\": \"invalid@example.com\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api","users"] }
+      },
+      "response": [],
+      "event": [ { "listen": "test", "script": { "exec": [ "pm.test('Status is 400', function () { pm.response.to.have.status(400); });" ] } } ]
+    },
+    {
+      "name": "Create Invalid Email (POST)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Bad Email\",\n  \"email\": \"not-an-email\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api","users"] }
+      },
+      "response": [],
+      "event": [ { "listen": "test", "script": { "exec": [ "pm.test('Status is 400', function () { pm.response.to.have.status(400); });" ] } } ]
+    },
+    {
+      "name": "Create Duplicate Email (POST)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Dup User\",\n  \"email\": \"admin@example.com\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api","users"] }
+      },
+      "response": [],
+      "event": [ { "listen": "test", "script": { "exec": [ "pm.test('Status is 409', function () { pm.response.to.have.status(409); });" ] } } ]
+    },
+    {
+      "name": "Update Non-Existent User (PUT)",
+      "request": {
+        "method": "PUT",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"id\": \"00000000-0000-0000-0000-000000000000\",\n  \"name\": \"No One\",\n  \"email\": \"no.one@example.com\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/users/00000000-0000-0000-0000-000000000000", "host": ["{{baseUrl}}"], "path": ["api","users","00000000-0000-0000-0000-000000000000"] }
+      },
+      "response": [],
+      "event": [ { "listen": "test", "script": { "exec": [ "pm.test('Status is 404', function () { pm.response.to.have.status(404); });" ] } } ]
+    },
+    {
+      "name": "Get Paged Users (GET page=2)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/users?page=2&pageSize=2", "host": ["{{baseUrl}}"], "query": [ { "key": "page", "value": "2" }, { "key": "pageSize", "value": "2" } ], "path": ["api","users"] }
+      },
+      "response": [],
+      "event": [ { "listen": "test", "script": { "exec": [ "pm.test('Status is 200', function () { pm.response.to.have.status(200); });", "pm.test('X-Total-Count exists', function () { pm.expect(pm.response.headers.get('X-Total-Count')).to.not.be.undefined; });" ] } } ]
+    }
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": [ "pm.test('Status is 404', function () { pm.response.to.have.status(404); });" ] }
+        }
+      ]
+    }
+  ]
+}
